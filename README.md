@@ -1,7 +1,6 @@
 # Movie Recommender System
 
-A machine learning-powered movie recommendation web application built with **Python**, **Flask**, and **scikit-learn**. The system uses **collaborative filtering** with a **SVD** model trained on The Movies Dataset to recommend movies similar to a user's favorite film. A comparison between the a **KNN** and **SVD** models is done to justify
-choosing **SVD** for the web app. 
+A machine learning-powered movie recommendation web application built with **Python**, **Flask**, and **scikit-learn**. The system uses a **hybrid recommendation system**, combining collaborative filtering with an **SVD** model and content-based filtering using **TF-IDF similarity**. A comparison between collaborative filtering and content-based filtering is done, along with a comparison between the **KNN** and **SVD** models to justify choosing **SVD** for the web app.
 
 ## Features
 
@@ -10,14 +9,14 @@ choosing **SVD** for the web app.
 - Fast recommendations using preprocessed data structures
 - Simple and responsive Flask web interface
 - Built using real-world MovieLens ratings data
-- Collaborative filtering powered by KNN
+- Hybrid of collaborative and content-based filtering, powered by SVD and TF-IDF similarity.
 
 ## Tech Stack
 
 | Category | Technology |
 |-----------|------------|
 | Backend | Flask |
-| Machine Learning | scikit-learn (SVD) |
+| Machine Learning | scikit-learn (SVD & TF-IDF Vectorizer) |
 | Data Processing | Pandas, SciPy |
 | Frontend | HTML, CSS|
 | Dataset | MovieLens |
@@ -30,15 +29,14 @@ movie-recommender/
 ├── requirements.txt       # Python dependencies
 ├── model.ipynb            # Data preprocesseing & model training
 ├── README.md
-├── flask-app/ 
-    ├── app.py             # Flask application
-    ├── recommend.py       # Recommendation logic
-    ├── templates/
-        ├── index.html
-        ├── movie.html
-        └── try-again.html
-    ├── static/
-        └── style.css
+├── app.py                 # Flask application
+├── recommend.py           # Recommendation logic
+├── templates/
+    ├── index.html
+    ├── movie.html
+    └── try-again.html
+├── static/
+    └── style.css
 ```
 
 ## Installation
@@ -78,42 +76,16 @@ pip install -r requirements.txt
 
 ### Step 1: Generate the Model Files
 
-Open and run model.ipynb from start to finish. The notebook trains the recommendation model and generates the required serialized files (the model and recommendation data).
+Open and run model.ipynb from start to finish. The notebook trains the recommendation model and generates the required serialized files (the models and recommendation data).
 These files are saved as `.pkl` files.
 
-### Step 2: Move Generated Files
-
-Move `svd_model.pkl` and `recommendation_data.pkl` files into the `flask-app/` directory.
-
-Example:
-
-```text
-movie-recommender/
-├── data/                 
-├── requirements.txt       
-├── model.ipynb           
-├── README.md
-├── flask-app/ 
-    ├── app.py            
-    ├── recommend.py             
-    ├── svd_model.pkl            # model file
-    ├── recommendation_data.pkl  # data file
-    ├── templates/
-        ├── index.html
-        ├── movie.html
-        └── try-again.html
-    ├── static/
-        └── style.css
-```
-
-### Step 3: Start the Flask Server
+### Step 2: Start the Flask Server
 
 ```bash
-cd flask-app
 python app.py
 ```
 
-### Step 4: Open the Application
+### Step 3: Open the Application
 
 Navigate to:
 
@@ -125,16 +97,18 @@ http://127.0.0.1:5000
 
 1. The user enters a movie title.
 2. The system finds the closest matching movie using fuzzy string matching.
-3. A SVD collaborative filtering model identifies movies with similar user-rating patterns.
+3. A hydrid recommendation model identifies movies with similar user-rating patterns and content (genre, keywords, cast, & director).
 4. The top recommendations are returned and displayed on the webpage.
 
 ## Performance Optimization
 
-To improve response times, the application preprocesses the movie dataset and stores key data structures as serialized files. Instead of rebuilding the user-movie matrix every time the application starts, the recommender loads:
+To improve response times, the application preprocesses the movie dataset and stores key data structures as serialized files. Instead of rebuilding the user-movie matrix and content matrix every time the application starts, the recommender loads:
 
 - Sparse user-movie rating matrix
 - Movie index mappings
 - Movie lookup tables
+- Sparse content data matrix
+- ML Models
 
 This significantly reduces startup time and allows recommendations to be generated much faster.
 
@@ -144,12 +118,9 @@ This project uses The Movies Dataset from kaggle. https://www.kaggle.com/dataset
 
 ## Future Improvements
 
-- Add content-based filtering using genres and movie metadata
-- Implement hybrid recommendation models
 - Deploy the application to Render or Railway
 - Integrate movie posters and metadata using an external API
-- Add user accounts and personalized recommendations
-- Explore matrix factorization techniques such as SVD
+- Add user accounts and personalized recommendations based on profiles rather than a singular movie
 - Experiment with neural recommendation systems
 
 ## Author
