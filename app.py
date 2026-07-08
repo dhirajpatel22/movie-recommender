@@ -38,12 +38,9 @@ def get_movie():
     content_movie_ids = content_data['tmdbId']
     content_lookup = content_data.set_index('tmdbId')
 
-
-
-
     movie = request.args.get('movie').strip()
 
-    (recommendations, title) = get_hybrid_recommendations(movie, 
+    (recommendations, title, poster_urls) = get_hybrid_recommendations(movie, 
                                                             movie_user_sparse, 
                                                             svd, 
                                                             content_matrix, 
@@ -58,13 +55,18 @@ def get_movie():
     recommendations = recommendations.reset_index(drop=True)
     recommendations.index = recommendations.index + 1
     
-    return render_template('movie.html', title = title, 
-                            recommendations=recommendations.to_html(
-                                classes='recommendations-table',
-                                index=True,
-                                index_names=False,
-                                border=0,
-                                justify='center'
-                            ))
+    # Prepare recommendations data with poster URLs
+    recommendations_with_posters = []
+    for idx, row in recommendations.iterrows():
+        recommendations_with_posters.append({
+            'rank': idx,
+            'title': row['Title'],
+            'score': round(row['Hybrid Score'], 3),
+            'poster': poster_urls[idx - 1] if idx - 1 < len(poster_urls) else 'N/A'
+        })
+    
+    return render_template('movie.html', title=title, 
+                            recommendations=recommendations_with_posters,
+                            poster_urls=poster_urls)
 
 app.run(debug=True)

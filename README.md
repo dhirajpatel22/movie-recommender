@@ -6,10 +6,11 @@ A machine learning-powered movie recommendation web application built with **Pyt
 
 - Search for a movie title with fuzzy matching support
 - Receive personalized movie recommendations
+- Hybrid of collaborative and content-based filtering, powered by SVD and TF-IDF similarity.
 - Fast recommendations using preprocessed data structures
+- Movie posters retrieved automatically using the OMDb API
 - Simple and responsive Flask web interface
 - Built using real-world MovieLens ratings data
-- Hybrid of collaborative and content-based filtering, powered by SVD and TF-IDF similarity.
 
 ## Tech Stack
 
@@ -19,6 +20,7 @@ A machine learning-powered movie recommendation web application built with **Pyt
 | Machine Learning | scikit-learn (SVD & TF-IDF Vectorizer) |
 | Data Processing | Pandas, SciPy |
 | Frontend | HTML, CSS|
+| API | OMDb API |
 | Dataset | MovieLens |
 
 ## Project Structure
@@ -28,6 +30,8 @@ movie-recommender/
 ├── data/                  # Movie data CSVs from Kaggle The Movies Dataset
 ├── requirements.txt       # Python dependencies
 ├── model.ipynb            # Data preprocesseing & model training
+├── .env                   # OMBd API Key (not committed)
+├── .gitignore
 ├── README.md
 ├── app.py                 # Flask application
 ├── recommend.py           # Recommendation logic
@@ -71,6 +75,41 @@ source venv/bin/activate
 ```bash
 pip install -r requirements.txt
 ```
+## OMDb API Setup
+
+This project uses the **OMDb (The Open Movie Database) API** to retrieve movie posters.
+
+### 1. Get a free API key
+
+Visit:
+
+**https://www.omdbapi.com**
+
+- Click API Key.
+- Select the Free plan.
+- Enter your email address & information.
+- Verify your email.
+- Copy the API key that is emailed to you.
+
+### 2. Create a `.env` file
+
+In the project's root directory, create a file named:
+
+```text
+.env
+```
+
+Add your API key:
+
+```env
+API_KEY=your_api_key_here
+```
+
+For example:
+
+```env
+API_KEY=abc12345
+```
 
 ## Running the Application
 
@@ -107,8 +146,9 @@ To improve response times, the application preprocesses the movie dataset and st
 - Sparse user-movie rating matrix
 - Movie index mappings
 - Movie lookup tables
-- Sparse content data matrix
-- ML Models
+- Sparse TF-IDF content matrix
+- Trained SVD model
+- Preprocessed recommendation data with cached poster URLs
 
 This significantly reduces startup time and allows recommendations to be generated much faster.
 
@@ -119,8 +159,8 @@ This project uses The Movies Dataset from kaggle. https://www.kaggle.com/dataset
 ## Future Improvements
 
 - Deploy the application to Render or Railway
-- Integrate movie posters and metadata using an external API
 - Add user accounts and personalized recommendations based on profiles rather than a singular movie
+- Allow filtering recommendations by genre, release year, or rating
 - Experiment with neural recommendation systems
 
 ## Author
