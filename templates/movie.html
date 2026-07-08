@@ -15,8 +15,23 @@
                 <p class="subtitle">Top ranked movies similar to your selection.</p>
             </div>
 
-            <div class="table-wrap">
-                {{ recommendations | safe }}
+            <div class="recommendations-container">
+                {% for movie in recommendations %}
+                <div class="movie-card">
+                    <div class="movie-poster">
+                        {% if movie.poster != 'N/A' %}
+                            <img src="{{ movie.poster }}" alt="{{ movie.title }}" class="poster-image" />
+                        {% else %}
+                            <div class="poster-placeholder">No Image</div>
+                        {% endif %}
+                    </div>
+                    <div class="movie-info">
+                        <h3 class="movie-title">{{ movie.title }}</h3>
+                        <p class="movie-score">Score: <strong>{{ movie.score }}</strong></p>
+                        <p class="movie-rank">Rank: #{{ movie.rank }}</p>
+                    </div>
+                </div>
+                {% endfor %}
             </div>
 
             <form class="search-form" action="/movie" method="get">

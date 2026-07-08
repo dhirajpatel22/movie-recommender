@@ -7,8 +7,15 @@ from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.feature_extraction.text import TfidfVectorizer
 import numpy as np
 import pickle
-
+import requests
+import json
+from dotenv import load_dotenv
+import os
 from sklearn.preprocessing import MinMaxScaler
+
+#Load API Key from .env file
+load_dotenv()
+key = os.getenv('API_KEY')
 
 # Load recommendation data
 with open('recommendation_data.pkl', 'rb') as file:
@@ -126,7 +133,7 @@ def get_content_recommendations(movie_name, movie_features, lookup_df, n_recs=10
 # Hybrid Recommendation System
 
 def get_hybrid_recommendations(movie_name, movie_user_sparse,model, keyword_matrix, movie_lookup, content_lookup, n_recs=10, collab_weight=0.5, content_weight=0.5):
-    """Return a dataframe of top-N similar movies for a given movie title using both collaborative and content-based filtering."""
+    """Return a dataframe of top-N similar movies for a given movie title using both collaborative and content-based filtering. Returns a tuple of the recomendations df, the title of the movie in the csv, and a list of poster URLs for the recommended movies."""
 
     # Detect collaborative model type
     if hasattr(model, 'kneighbors'):
@@ -138,7 +145,7 @@ def get_hybrid_recommendations(movie_name, movie_user_sparse,model, keyword_matr
 
     movie_id = find_movie_id(movie_name, movie_lookup)
     if movie_id is None:
-        return None, None
+        return None, None, None
 
     # Get recommendations from both systems
     (collab_recs, title) = get_collaborative_recommendations( movie_name, movie_user_sparse, model,  movie_lookup,  model_type, n_recs=500)
@@ -175,7 +182,18 @@ def get_hybrid_recommendations(movie_name, movie_user_sparse,model, keyword_matr
 
     df = hybrid[['tmdbId', 'Title', 'Hybrid Score']].head(n_recs)
 
-    return df, title
+    poster_urls = []
+    for idx, row in df.iterrows():
+        # Fetch poster URL from OMDb API
+        response = requests.get(f'http://www.omdbapi.com/?t={row["Title"]}&apikey={key}')
+        if response.status_code == 200:
+            data = response.json()
+            poster_url = data.get('Poster', 'N/A')
+            poster_urls.append(poster_url)
+        else:
+            poster_urls.append('N/A')
+
+    return df, title, poster_urls
 
 if __name__ == "__main__":
     movie = input("Please enter a movie (content): ")
